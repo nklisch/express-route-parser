@@ -106,6 +106,16 @@ describe('pathRegexParser: converts regex to path', () => {
       'sub-sub-route/:test2/:test3',
     );
   });
+  it('handles Express 4.20+ mount parameters at the start of a path', () => {
+    const regex = /^(?:\/([^/]+?))\/?(?=\/|$)/i as ExpressRegex;
+    expect(onlyForTesting.pathRegexParser(regex, oneDynamicPath().keys)).toBe(':test1');
+  });
+  it('keeps consecutive optional and required mount parameters in Express 4.20+', () => {
+    const regex = /^\/orgs(?:\/([^/]+?))?(?:\/([^/]+?))\/?(?=\/|$)/i as ExpressRegex;
+    const { keys } = twoDynamicPaths();
+    keys[0].optional = true;
+    expect(onlyForTesting.pathRegexParser(regex, keys)).toBe('orgs/:test2?/:test3');
+  });
   it('handles normal string', () => {
     expect(onlyForTesting.pathRegexParser('testing/test', [])).toBe('testing/test');
   });

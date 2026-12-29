@@ -171,8 +171,13 @@ const mapKeysToPath = (layerRegexPath: ExpressRegex, keys: Key[]): string => {
     throw Error('must include atleast one key to map');
   }
   let convertedSubPath = layerRegexPath.toString();
+  // Express 4.20+ puts the slash inside the group for both forms. Replacing
+  // just the group preserves the trailing '?' on an optional parameter.
+  const mountParam = '(?:\\/([^/]+?))';
   for (const key of keys) {
-    if (key.optional) {
+    if (convertedSubPath.includes(mountParam)) {
+      convertedSubPath = convertedSubPath.replace(mountParam, `/:${key.name}`);
+    } else if (key.optional) {
       convertedSubPath = convertedSubPath.replace('(?:\\/([^\\/]+?))?\\', `/:${key.name}?`);
     } else {
       convertedSubPath = convertedSubPath.replace('(?:([^\\/]+?))', `:${key.name}`);
